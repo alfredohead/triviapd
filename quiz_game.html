@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Educativo - Punto Digital</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+#quiz-container {
+  max-width: 600px;
+  margin: 50px auto;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+h1 {
+  text-align: center;
+}
+.question {
+  margin-bottom: 20px;
+}
+.options label {
+  display: block;
+  margin: 8px 0;
+}
+#start-btn, #next-btn, #submit-btn {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+#start-btn:hover, #next-btn:hover, #submit-btn:hover {
+  background-color: #0056b3;
+}
+#code-container {
+  display: none;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div id="quiz-container">
+<h1>Juego Educativo - Punto Digital</h1>
+<div id="intro">
+<p>Bienvenido al juego interactivo. Responde las preguntas sobre Punto Digital y la Expo Educativa. ¡Si aciertas todas, recibirás un código de sorteo para reclamar tu premio en el stand!</p>
+<button id="start-btn">Comenzar</button>
+</div>
+<div id="quiz" style="display:none;">
+<div class="question">
+<p id="question-text"></p>
+<div class="options" id="options-container"></div>
+</div>
+<button id="next-btn" style="display:none;">Siguiente</button>
+<button id="submit-btn" style="display:none;">Finalizar</button>
+</div>
+<div id="code-container">
+<p id="result-message"></p>
+<p id="raffle-code" style="font-size:1.5em;font-weight:bold;"></p>
+</div>
+</div>
+<script>
+const quizData = [
+{question: "¿Qué servicios ofrece un Punto Digital?", options: ["Cursos y capacitaciones gratuitas en tecnología", "Venta de equipos de computación", "Servicio de mensajería"], answer: 0},
+{question: "¿En qué ciudad se realiza la Expo Educativa 2025?", options: ["Buenos Aires", "San Martín, Mendoza", "Córdoba"], answer: 1},
+{question: "¿En qué horario se desarrolla la exposición?", options: ["9:00 a 18:00", "10:00 a 20:00", "8:00 a 16:00"], answer: 0}
+];
+let currentQuestion = 0;
+let score = 0;
+
+document.getElementById('start-btn').addEventListener('click', startQuiz);
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = quizData[currentQuestion];
+  document.getElementById('question-text').textContent = q.question;
+  const optionsDiv = document.getElementById('options-container');
+  optionsDiv.innerHTML = '';
+  q.options.forEach((opt, index) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'option';
+    input.value = index;
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(' ' + opt));
+    optionsDiv.appendChild(label);
+  });
+  if (currentQuestion < quizData.length - 1) {
+    document.getElementById('next-btn').style.display = 'block';
+    document.getElementById('submit-btn').style.display = 'none';
+  } else {
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('submit-btn').style.display = 'block';
+  }
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if (!selected) { alert('Por favor selecciona una respuesta.'); return; }
+  if (parseInt(selected.value) === quizData[currentQuestion].answer) score++;
+  currentQuestion++;
+  showQuestion();
+});
+
+document.getElementById('submit-btn').addEventListener('click', () => {
+  const selected = document.querySelector('input[name="option"]:checked');
+  if (!selected) { alert('Por favor selecciona una respuesta.'); return; }
+  if (parseInt(selected.value) === quizData[currentQuestion].answer) score++;
+  finalizeQuiz();
+});
+
+function finalizeQuiz() {
+  document.getElementById('quiz').style.display = 'none';
+  const codeContainer = document.getElementById('code-container');
+  codeContainer.style.display = 'block';
+  if (score === quizData.length) {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    document.getElementById('result-message').textContent = '¡Felicidades! Has respondido correctamente todas las preguntas. Tu código de sorteo es:';
+    document.getElementById('raffle-code').textContent = code;
+  } else {
+    document.getElementById('result-message').textContent = 'Gracias por participar. ¡Sigue aprendiendo con Punto Digital!';
+    document.getElementById('raffle-code').textContent = '';
+  }
+}
+</script>
+</body>
+</html>
